@@ -95,6 +95,9 @@ a{color:inherit;text-decoration:none}
 .cd-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;flex:1;max-width:84px;box-shadow:var(--shadow)}
 .cd-num{font-family:'Lora',serif;font-size:2rem;font-weight:400;font-style:italic;line-height:1}
 .cd-label{font-size:12px;color:var(--ink2);margin-top:4px}
+.ms{margin-top:16px;text-align:center}
+.ms-pill{display:inline-block;background:#FFF0F2;border:2px solid var(--deep);border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(212,122,136,.28);font-size:13px;color:var(--ink2);white-space:nowrap}
+.ms-pill b{color:var(--deep);font-weight:700}
 /* ---------- CALENDAR / COUPLE / INVITE / STORY / GALLERY / TIMELINE ---------- */
 .cal{max-width:380px;margin:0 auto}
 .cal-head{display:flex;justify-content:space-between;font-family:var(--serif);font-size:1.4rem;margin-bottom:12px}
@@ -684,14 +687,15 @@ noscript .opener{display:none}
 <div class="marquee" aria-hidden="true"><div class="marquee-track"><span class="marquee-span">Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> </span><span class="marquee-span">Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> Dương Đăng <span class="mq-heart">♥︎</span> Ánh Tuyết <span class="mq-heart">♥︎</span> 29 · 11 · 2026 <span class="mq-heart">♥︎</span> </span></div></div>
 <!-- COUNTDOWN -->
 <section class="section"><div class="container" style="text-align:center">
-  <p class="eyebrow rvl" data-bind="cdEyebrow">Đếm ngược</p>
-  <h2 class="sec-title rvl" data-bind="cdTitle">Đến ngày chung đôi</h2>
+  <p class="eyebrow rvl" data-bind="cdEyebrow">Đã nên duyên</p>
+  <h2 class="sec-title rvl" data-bind="cdTitle">Ngày chúng mình về chung một nhà</h2>
   <div class="cd shake-in">
-    <div class="cd-item"><div class="cd-num" id="cdDays">21</div><div class="cd-label">Ngày</div></div>
-    <div class="cd-item"><div class="cd-num" id="cdHours">14</div><div class="cd-label">Giờ</div></div>
-    <div class="cd-item"><div class="cd-num" id="cdMinutes">01</div><div class="cd-label">Phút</div></div>
-    <div class="cd-item"><div class="cd-num" id="cdSeconds">00</div><div class="cd-label">Giây</div></div>
+    <div class="cd-item"><div class="cd-num" id="cdDays">1</div><div class="cd-label">Ngày</div></div>
+    <div class="cd-item"><div class="cd-num" id="cdHours">10</div><div class="cd-label">Giờ</div></div>
+    <div class="cd-item"><div class="cd-num" id="cdMinutes">32</div><div class="cd-label">Phút</div></div>
+    <div class="cd-item"><div class="cd-num" id="cdSeconds">52</div><div class="cd-label">Giây</div></div>
   </div>
+  <p class="ms"><span class="ms-pill" id="cdMilestone"><b>0</b> năm · <b>0</b> tháng · <b>1</b> ngày · <b>10</b> giờ · <b>32</b> phút · <b>52</b> giây</span></p>
 </div></section>
 <!-- COUPLE -->
 <section class="section"><div class="container" style="text-align:center">
@@ -934,7 +938,7 @@ T</span></div>
     <audio id="bgMusic" preload="none"></audio>
   </div>
 </div></section>
-<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Bản xem trước · bản mới toàn bộ v2 · chưa đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 24/11/2026 19:47</span></span></footer>
+<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Bản xem trước · bản mới toàn bộ v2 · chưa đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 30/11/2026 19:33</span></span></footer>
 <!-- Floating controls (above content, below dialogs) -->
 <nav class="bottom-bar" aria-label="Điều hướng nhanh">
   <a href="#wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5z"/></svg><span>Gửi lời chúc</span></a>
@@ -1062,7 +1066,7 @@ const weddingData = {
   // Tiêu đề & lời hiển thị trên thiệp (sửa qua Admin — tab Tiêu đề & Chữ)
   openerInviteLabel: "Trân trọng kính mời", openerOpenBtn: "Mở thiệp",
   heroSaveDate: "Save the Date", heroScroll: "Kéo xuống",
-  cdEyebrow: "Đếm ngược", cdTitle: "Đến ngày chung đôi",
+  cdEyebrow: "Đã nên duyên", cdTitle: "Ngày chúng mình về chung một nhà",
   coupleEyebrow: "I · Chú rể & Cô dâu", coupleTitle: "Chúng mình là",
   envelopeTitle: "Thiệp cưới của chúng tôi",
   inviteEyebrow: "II · Thiệp mời", inviteTitle: "Trân trọng kính mời",
@@ -1245,15 +1249,25 @@ function startCountdown() {
   const tick = () => {
     const target = new Date(weddingData.weddingDate);
     const now = new Date();
-    // Số ngày theo ngày lịch (vd 08/11 -> 29/11 = 21 ngày), không làm tròn xuống như trước.
+    // Đếm lên từ ngày cưới: số ngày theo ngày lịch, giờ/phút/giây theo thời gian thực đã trôi qua.
     const tMid = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
     const nMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const days = Math.max(0, Math.round((tMid - nMid) / 86400000));
-    const d = Math.max(0, target.getTime() - now.getTime());
+    const days = Math.max(0, Math.round((nMid - tMid) / 86400000));
+    const d = Math.max(0, now.getTime() - target.getTime());
     const h = Math.floor(d / 3600000) % 24;
     const m = Math.floor((d % 3600000) / 60000); const s = Math.floor((d % 60000) / 1000);
     $('#cdDays').textContent = days; $('#cdHours').textContent = String(h).padStart(2, '0');
     $('#cdMinutes').textContent = String(m).padStart(2, '0'); $('#cdSeconds').textContent = String(s).padStart(2, '0');
+    // Cột mốc: năm / tháng / ngày / giờ / phút / giây kể từ ngày cưới.
+    const ms = $('#cdMilestone');
+    if (ms) {
+      let y = now.getFullYear() - target.getFullYear();
+      let mo = now.getMonth() - target.getMonth();
+      let dy = now.getDate() - target.getDate();
+      if (dy < 0) { mo -= 1; dy += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (mo < 0) { y -= 1; mo += 12; }
+      ms.innerHTML = '<b>' + y + '</b> năm · <b>' + mo + '</b> tháng · <b>' + dy + '</b> ngày · <b>' + h + '</b> giờ · <b>' + m + '</b> phút · <b>' + s + '</b> giây';
+    }
   };
   tick(); setInterval(tick, 1000);
 }
