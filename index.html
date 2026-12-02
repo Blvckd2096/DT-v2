@@ -1633,7 +1633,12 @@ function loadReview() {
 function setupForms() {
   const rsvpAtt = $$('input[name="attendance"]');
   rsvpAtt.forEach(r => r.addEventListener('change', () => { $('#guestsField').style.display = (document.querySelector('input[name="attendance"]:checked')?.value === 'yes') ? '' : 'none'; }));
-  $('#rsvpForm').addEventListener('submit', e => {
+  // Ban ky niem da bo form RSVP (Goi 3, 01/12) nhung dong nay khong co
+  // kiem tra null: neu form khong co thi addEventListener nem loi, safe()
+  // bat loi va toan bo setupForms dung lai — ke ca form loi chuc ben duoi
+  // cung khong duoc gan xu ly submit. Sua: chi gan khi form con ton tai.
+  const rsvpFormEl = $('#rsvpForm');
+  if (rsvpFormEl) rsvpFormEl.addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#rsvpName').value.trim();
     const att = document.querySelector('input[name="attendance"]:checked');
