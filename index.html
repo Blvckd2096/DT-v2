@@ -859,7 +859,7 @@ T</span></div>
       <button class="btn-full" type="submit">Gửi lời chúc phúc ✨</button>
     </form>
   </div>
-  <div id="wishList" style="margin-top:20px"><p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào trong bản xem trước. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p></div>
+  <div id="wishList" style="margin-top:20px"><p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p></div>
 </div></section>
 <!-- THANK YOU -->
 <section class="section"><div class="container">
@@ -1380,7 +1380,7 @@ function getWishes() { try { return JSON.parse(localStorage.getItem(LS_WISH) || 
 function saveWishes(list) { localStorage.setItem(LS_WISH, JSON.stringify(list)); }
 function renderWishes() {
   const w = $('#wishList'); const list = getWishes();
-  if (!list.length) { w.innerHTML = '<p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào trong bản xem trước. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p>'; return; }
+  if (!list.length) { w.innerHTML = '<p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p>'; return; }
   const sorted = [...list].sort((a, b) => (b.likes || 0) - (a.likes || 0));
   w.innerHTML = sorted.map((x, i) => `<div class="wish rvl">
     <div class="wish-head"><span class="wish-name">${esc(x.icon || '💗')} ${esc(x.name)}</span>${i < 2 && (x.likes || 0) > 0 ? '<span class="wish-badge">NỔI BẬT</span>' : ''}</div>
@@ -2120,7 +2120,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         <div class="field"><label>Lời cảm ơn cuối thiệp</label><textarea data-f="thankYouMessage"></textarea></div>
         <div class="field"><label>Ảnh cảm ơn</label><div class="img-row"><input data-f="thankYouImage" type="text" placeholder="Dán link ảnh…" /><label class="up-btn">Tải lên<input type="file" accept="image/*" data-up="thankYouImage" hidden /></label></div></div>
         <p class="admin-note">Danh sách nhạc sửa ở tab Câu chuyện &amp; Nhạc (tab 5).</p>
-        <p class="admin-note">RSVP và lời chúc của khách vẫn chỉ lưu trên máy người gửi (bản xem trước), không đổi qua Admin này.</p>
+        <p class="admin-note">RSVP và lời chúc của khách được lưu trên Google Sheet; xem và ẩn/hiện lời chúc ở tab Duyệt, không sửa nội dung qua Admin này.</p>
       </div>
       <div class="admin-page">
         <p class="admin-sub">Câu chuyện của chúng mình</p>
