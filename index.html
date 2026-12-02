@@ -891,7 +891,7 @@ T</span></div>
     <audio id="bgMusic" preload="none"></audio>
   </div>
 </div></section>
-<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Bản xem trước · bản mới toàn bộ v2 · chưa đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 01/12/2026 18:47</span></span></footer>
+<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Bản xem trước · bản mới toàn bộ v2 · chưa đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 02/12/2026 10:37</span></span></footer>
 <!-- Floating controls (above content, below dialogs) -->
 <nav class="bottom-bar" aria-label="Điều hướng nhanh">
   <a href="#wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5z"/></svg><span>Gửi lời chúc</span></a>
@@ -1409,7 +1409,14 @@ function spawnBubble(w) {
   layer.appendChild(el); setTimeout(() => el.remove(), 7000);
 }
 function startBubbles() {
-  setInterval(() => { const list = getWishes(); if (list.length) spawnBubble(list[Math.floor(Math.random() * list.length)]); }, 6000);
+  // Mỗi lượt thả 2 bong bóng (2 lời chúc khác nhau nếu có), các lượt cách nhau 3s.
+  setInterval(() => {
+    const list = getWishes(); if (!list.length) return;
+    const a = Math.floor(Math.random() * list.length);
+    let b = Math.floor(Math.random() * list.length);
+    if (list.length > 1) { while (b === a) b = Math.floor(Math.random() * list.length); }
+    spawnBubble(list[a]); spawnBubble(list[b]);
+  }, 3000);
 }
 // Dải chữ chạy bằng JS (margin-left) thay vì CSS transform — iOS Safari hay để
 // lớp transform bị "đơ" không vẽ lại, kéo trang mới hiện chữ. margin-left vẽ
