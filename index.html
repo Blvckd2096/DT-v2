@@ -843,7 +843,7 @@ T</span></div>
 <section class="section" id="wishes"><div class="container">
   <div class="chapter"><p class="eyebrow rvl" data-bind="wishEyebrow">VII · Bức tường lời chúc</p><h2 class="sec-title rvl" data-bind="wishTitle">Những lời chúc yêu thương</h2></div>
   <div class="card rvl">
-    <p class="demo-note">Lời chúc của bạn sẽ được gửi về cho cô dâu chú rể.</p>
+    <p class="demo-note">Bản xem trước: lời chúc chỉ lưu trên máy của bạn, chưa gửi về cô dâu chú rể.</p>
     <div class="status" id="wishStatus" role="alert"></div>
     <form id="wishForm" novalidate>
       <div class="field"><label for="wishName">Tên hoặc danh xưng của bạn *</label><input id="wishName" type="text" placeholder="Ví dụ: Bạn Minh Anh..." maxlength="80" required></div>
@@ -859,7 +859,7 @@ T</span></div>
       <button class="btn-full" type="submit">Gửi lời chúc phúc ✨</button>
     </form>
   </div>
-  <div id="wishList" style="margin-top:20px"><p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p></div>
+  <div id="wishList" style="margin-top:20px"><p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào trong bản xem trước. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p></div>
 </div></section>
 <!-- THANK YOU -->
 <section class="section"><div class="container">
@@ -891,7 +891,7 @@ T</span></div>
     <audio id="bgMusic" preload="none"></audio>
   </div>
 </div></section>
-<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Trang kỷ niệm · đã đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 02/12/2026 10:53</span></span></footer>
+<footer class="footer">Made with love · <span data-bind="groomName">Dương Đăng</span> &amp; <span data-bind="brideName">Ánh Tuyết</span><span class="admin-only"><br><span>Bản xem trước · bản mới toàn bộ v2 · chưa đẩy live</span><br><span id="buildStamp" style="font-size:11px;color:#b08a92">Cập nhật 02/12/2026 10:53</span></span></footer>
 <!-- Floating controls (above content, below dialogs) -->
 <nav class="bottom-bar" aria-label="Điều hướng nhanh">
   <a href="#wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5z"/></svg><span>Gửi lời chúc</span></a>
@@ -1380,7 +1380,7 @@ function getWishes() { try { return JSON.parse(localStorage.getItem(LS_WISH) || 
 function saveWishes(list) { localStorage.setItem(LS_WISH, JSON.stringify(list)); }
 function renderWishes() {
   const w = $('#wishList'); const list = getWishes();
-  if (!list.length) { w.innerHTML = '<p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p>'; return; }
+  if (!list.length) { w.innerHTML = '<p style="text-align:center;color:var(--ink2);font-size:14px">Chưa có lời chúc nào trong bản xem trước. Gửi thử một lời chúc ở trên để xem nó hiện tại đây và bay thành bong bóng.</p>'; return; }
   const sorted = [...list].sort((a, b) => (b.likes || 0) - (a.likes || 0));
   w.innerHTML = sorted.map((x, i) => `<div class="wish rvl">
     <div class="wish-head"><span class="wish-name">${esc(x.icon || '💗')} ${esc(x.name)}</span>${i < 2 && (x.likes || 0) > 0 ? '<span class="wish-badge">NỔI BẬT</span>' : ''}</div>
@@ -1520,13 +1520,33 @@ const LS_ADMIN_SAVED = 'dt_admin_saved_v1';
 // để mở link khác không bị hiện tên khách cũ.
 function saveLocalSettings(){ try { var c = Object.assign({}, weddingData); delete c.guestName; localStorage.setItem(LS_ADMIN_SAVED, JSON.stringify(c)); } catch (e) {} }
 function apiUrl() { return (weddingData.appsScriptUrl || '').trim(); }
+// Mã khóa quản lý (lớp 1, bản nháp KHOA-v1): chỉ người quản lý nhập, lưu
+// trên máy này, gửi trong body POST. Cùng khóa localStorage với trang Thiệp
+// tay và trang Tạo link (cùng origin) nên nhập một lần là đủ cả ba trang.
+const LS_KEY = 'linkmoi_manager_key';
+function storedKey(){
+  try { const k = localStorage.getItem(LS_KEY); return k ? k.trim() : ''; } catch (e) { return ''; }
+}
+function saveKey(k){
+  try { if (k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY); } catch (e) {}
+}
+function isKeyError(d){ return !!(d && d.error === 'key'); }
+function keyFailMsg(){ return 'Mã khóa không đúng hoặc chưa nhập — nhập mã ở tab Chung trong Admin rồi thử lại.'; }
 function apiGet(action) {
   const u = apiUrl(); if (!u) return Promise.resolve(null);
   return fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'action=' + action).then(r => r.json()).catch(() => null);
 }
 function apiPost(body) {
   const u = apiUrl(); if (!u) return Promise.resolve(null);
-  return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  // Mã khóa CHỈ gắn cho action cần mã (saveSettings/approveWish/uploadImage).
+  // Các action mở của khách (rsvp/wishes/likeWish) KHÔNG đọc mã từ máy này,
+  // để trang khách không bao giờ chạm tới mã dù chung origin với Admin.
+  const b = body || {};
+  if (b.action === 'saveSettings' || b.action === 'approveWish' || b.action === 'uploadImage') {
+    const k = storedKey();
+    if (k) b.key = k;
+  }
+  return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => null);
 }
 // Tên khách mời riêng cho từng link: ?guest=Anh Đăng (hoặc ?khach=...).
 // Có tham số này thì tên đó thắng tên mặc định trong Sheet/file, hiển thị
@@ -1595,6 +1615,7 @@ function saveAdminToBackend() {
     const done = () => showAdminToast('Đã lưu — mọi người mở thiệp sẽ thấy nội dung mới.');
     const fail = () => showAdminToast('Không lưu được lên mạng. Đã giữ bản trên máy này, kiểm tra lại link Apps Script.');
     if (d && d.ok) { done(); return; }
+    if (isKeyError(d)) { saveKey(''); showAdminToast(keyFailMsg()); return; }
     // Apps Script thường chuyển hướng sau POST nên trình duyệt không nhận được JSON trả về,
     // dù dữ liệu đã ghi xong. Đọc lại settings và đối chiếu mã savedAt để xác nhận thật sự đã ghi.
     apiGet('settings').then(g => {
@@ -1770,8 +1791,11 @@ function processAdminImage(file, key, maxDim, done) {
       showAdminToast('Đang tải ảnh lên Google Drive…');
       // Phản hồi POST của Apps Script hay bị mất do chuyển hướng, nên không
       // trông chờ vào nó: gửi xong thì đọc lại bằng GET để lấy link ảnh mới nhất.
-      apiPost({ action: 'uploadImage', key: key, data: dataUrl, name: key + '.jpg' }).then(d => {
+      // Lớp 1: body.key là MÃ KHÓA, khóa ảnh chuyển sang imgKey (trước đây
+      // key vừa là khóa ảnh, server mới không còn nhận key làm khóa ảnh).
+      apiPost({ action: 'uploadImage', imgKey: key, data: dataUrl, name: key + '.jpg' }).then(d => {
         if (d && d.ok && d.url) { finish(d.url); return; }
+        if (isKeyError(d)) { saveKey(''); showAdminToast(keyFailMsg()); finish(null); return; }
         let tries = 0;
         const poll = () => {
           apiGet('getImage&key=' + encodeURIComponent(key)).then(g => {
@@ -1828,7 +1852,7 @@ function buildMusicFields() {
   w.innerHTML = (weddingData.musicList || []).map((s, i) => {
     return '<div class="sched-card">'
       + '<div class="field"><label>Tên bài — bài ' + (i + 1) + '</label><input type="text" data-m="' + i + '" data-k="title" value="' + esc(s.title || '') + '" /></div>'
-      + '<div class="field"><label>Link file nhạc</label><input type="text" data-m="' + i + '" data-k="src" value="' + esc(s.src || '') + '" placeholder="https://raw.githubusercontent.com/Blvckd2096/DangTuyet/main/music/ten-file.mp3" /></div>'
+      + '<div class="field"><label>Link file nhạc</label><input type="text" data-m="' + i + '" data-k="src" value="' + esc(s.src || '') + '" placeholder="./music/ten-file.mp3" /></div>'
       + '<button type="button" class="mini-btn" data-del-m="' + i + '">Xoá bài này</button></div>';
   }).join('');
 }
@@ -1890,8 +1914,23 @@ function setupAdmin() {
   const closeAdmin = () => { panel.classList.remove('open'); document.body.style.overflow = ''; };
   fab.addEventListener('click', openAdmin);
   const sv = $('#saveBtn'); if (sv) sv.addEventListener('click', () => { saveAdminToBackend(); });
+  const adminKeyInput = $('#adminKeyInput');
+  if (adminKeyInput) adminKeyInput.value = storedKey();
+  const btnAdminKeySave = $('#btnAdminKeySave');
+  if (btnAdminKeySave) btnAdminKeySave.addEventListener('click', () => {
+    const k = (adminKeyInput.value || '').trim();
+    if (k.length < 12) { showAdminToast('Mã phải dài tối thiểu 12 ký tự.'); return; }
+    saveKey(k);
+    showAdminToast('Đã lưu mã trên máy này.');
+  });
+  const btnAdminKeyForget = $('#btnAdminKeyForget');
+  if (btnAdminKeyForget) btnAdminKeyForget.addEventListener('click', () => {
+    saveKey('');
+    if (adminKeyInput) adminKeyInput.value = '';
+    showAdminToast('Đã quên mã trên máy này.');
+  });
   const rl = $('#reviewReload'); if (rl) rl.addEventListener('click', () => { loadReview(); });
-  const rw2 = $('#reviewWishes'); if (rw2) rw2.addEventListener('click', e => { const b = e.target.closest('[data-approve]'); if (!b) return; const row = +b.dataset.approve, on = b.dataset.on === '1'; apiPost({ action: 'approveWish', row: row, approved: on }).then(d => { if (d && d.ok) { showAdminToast(on ? 'Đã cho hiện lời chúc.' : 'Đã ẩn lời chúc.'); loadReview(); loadRemoteWishes(); } else showAdminToast('Không đổi được trạng thái. Kiểm tra link Apps Script.'); }); });
+  const rw2 = $('#reviewWishes'); if (rw2) rw2.addEventListener('click', e => { const b = e.target.closest('[data-approve]'); if (!b) return; const row = +b.dataset.approve, on = b.dataset.on === '1'; apiPost({ action: 'approveWish', row: row, approved: on }).then(d => { if (d && d.ok) { showAdminToast(on ? 'Đã cho hiện lời chúc.' : 'Đã ẩn lời chúc.'); loadReview(); loadRemoteWishes(); } else if (isKeyError(d)) { saveKey(''); showAdminToast(keyFailMsg()); } else showAdminToast('Không đổi được trạng thái. Kiểm tra link Apps Script.'); }); });
   $('#adminTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && +b.dataset.tab === 7) setTimeout(loadReview, 50); });
   $('#adminClose').addEventListener('click', closeAdmin);
   $('#adminClose2').addEventListener('click', closeAdmin);
@@ -2059,9 +2098,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     </div>
     <div class="admin-body" id="adminBody">
       <div class="admin-page on">
-        <div class="field"><label>Tên khách mời mặc định (hiện trên bìa + thiệp mời)</label><input data-f="guestName" type="text" /></div>
+        <div class="field"><label>Tên khách mời mặc định (hiện trên bìa + thiệp mời)</label><input data-f="guestName" type="text" maxlength="100" /></div>
         <div style="margin-bottom:12px"><a href="https://blvckd2096.github.io/DT-v2/tao-link-moi-cuoi.html" target="_blank" rel="noopener" style="display:block;border:1px solid var(--deep);background:#fff;color:var(--deep);border-radius:999px;padding:11px 16px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center">Tạo link mời riêng cho từng khách ↗</a></div>
         <div class="field"><label>Link Apps Script (để nút Lưu đổi cho tất cả)</label><input data-f="appsScriptUrl" type="text" placeholder="Dán link /exec sau khi deploy Apps Script…" /></div>
+        <div class="field"><label>Mã khóa quản lý (để nút Lưu / Duyệt / tải ảnh đổi cho tất cả)</label><input id="adminKeyInput" type="password" placeholder="Nhập mã khóa (tối thiểu 12 ký tự)…" autocomplete="off" />
+        <p style="font-size:12.5px;color:var(--ink2);margin:6px 0 0">Nhập mã 1 lần, trang nhớ trên máy này. Cùng mã với trang Thiệp tay và trang Tạo link (cùng máy, cùng trình duyệt thì nhập một lần là đủ cả ba trang). Khách mở thiệp không thấy mục này.</p>
+        <div style="display:flex;gap:8px;margin-top:8px"><button id="btnAdminKeySave" type="button" style="flex:1;border:1px solid var(--deep);background:#fff;color:var(--deep);border-radius:999px;padding:11px 16px;font-size:13.5px;font-weight:600;cursor:pointer">Lưu mã</button><button id="btnAdminKeyForget" type="button" style="flex:1;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:11px 16px;font-size:13.5px;font-weight:600;cursor:pointer">Quên mã</button></div></div>
         <div class="field"><label>Mật khẩu tab Duyệt (để trống = không cần mật khẩu)</label><input data-f="duyetPassword" type="text" placeholder="Đặt mật khẩu để xem danh sách khách…" /></div>
         <div class="field"><label>Tên chú rể (ngắn, hiện trên bìa)</label><input data-f="groomName" type="text" /></div>
         <div class="field"><label>Tên cô dâu (ngắn, hiện trên bìa)</label><input data-f="brideName" type="text" /></div>
@@ -2120,7 +2162,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         <div class="field"><label>Lời cảm ơn cuối thiệp</label><textarea data-f="thankYouMessage"></textarea></div>
         <div class="field"><label>Ảnh cảm ơn</label><div class="img-row"><input data-f="thankYouImage" type="text" placeholder="Dán link ảnh…" /><label class="up-btn">Tải lên<input type="file" accept="image/*" data-up="thankYouImage" hidden /></label></div></div>
         <p class="admin-note">Danh sách nhạc sửa ở tab Câu chuyện &amp; Nhạc (tab 5).</p>
-        <p class="admin-note">RSVP và lời chúc của khách được lưu trên Google Sheet; xem và ẩn/hiện lời chúc ở tab Duyệt, không sửa nội dung qua Admin này.</p>
+        <p class="admin-note">RSVP và lời chúc của khách vẫn chỉ lưu trên máy người gửi (bản xem trước), không đổi qua Admin này.</p>
       </div>
       <div class="admin-page">
         <p class="admin-sub">Câu chuyện của chúng mình</p>
@@ -2129,7 +2171,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         <p class="admin-sub">Danh sách nhạc</p>
         <div id="musicFields"></div>
         <button class="mini-btn" id="addMusic" type="button">+ Thêm bài nhạc</button>
-        <p class="admin-note">Nhạc: ghi tên bài + link file nhạc (vd: https://raw.githubusercontent.com/Blvckd2096/DangTuyet/main/music/ten-file.mp3). Muốn thêm bài mới thì up file mp3 lên thư mục music/ trên repo rồi dán link vào đây — không tải file nhạc trực tiếp lên Admin vì file nhạc nặng, nhúng vào sẽ phình file thiệp.</p>
+        <p class="admin-note">Nhạc: ghi tên bài + link file nhạc (vd: ./music/ten-file.mp3). Muốn thêm bài mới thì up file mp3 lên thư mục music/ trên repo rồi dán link vào đây — không tải file nhạc trực tiếp lên Admin vì file nhạc nặng, nhúng vào sẽ phình file thiệp.</p>
       </div>
       <div class="admin-page">
         <p class="admin-sub">Trang mở đầu &amp; đầu trang</p>

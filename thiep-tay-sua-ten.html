@@ -121,6 +121,13 @@
       .bulk-app .btn-secondary { background:var(--soft);color:var(--deep2);border:1px solid var(--line) }
       .bulk-app .msg { font-size:13px;color:var(--ink2);margin:10px 0 0;min-height:18px }
       .bulk-app .msg.ok { color:#2e7d32 }
+      .bulk-app .msg.err { color:#b3261e }
+      /* Nut thao tac: cao toi thieu 44px de bam duoc tren dien thoai, va
+         mo khi dang chay (bi khoa) de khong bam dup. */
+      .bulk-app .btn-row button, .bulk-app .g-actions button, .bulk-app .sync-row button,
+      .bulk-app .check-link-box button, .bulk-app .mode-switch button,
+      .bulk-app .invited-head button { min-height: 44px; }
+      .bulk-app button:disabled { opacity: .55; cursor: wait; }
       .bulk-app .stats { display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px }
       .bulk-app .stat { flex:1;min-width:90px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center }
       .bulk-app .stat b { display:block;font-size:20px;color:var(--deep2) }
@@ -180,6 +187,7 @@
       }
       .check-line { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; margin: 12px 2px 0; }
       .check-line b { color: var(--ink); }
+      .check-line.err { color: #b3261e; }
 
       /* ---------- Controls ---------- */
       .controls {
@@ -226,7 +234,9 @@
       .btn-ghost {
         border: 1.5px solid var(--line); background: transparent; color: var(--ink);
         border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; padding: 11px 16px;
+        min-height: 44px;
       }
+      .btn-ghost:disabled { opacity: .55; cursor: wait; }
       .hint { font-size: 13px; color: var(--ink-soft); line-height: 1.55; margin: 12px 2px 0; }
       .toast {
         position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 80px);
@@ -259,13 +269,18 @@
         background: var(--accent); color: var(--accent-ink);
         font-size: 15px; font-weight: 700; padding: 12px 16px;
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        min-height: 44px;
       }
+      .btn-share:disabled { opacity: .55; cursor: wait; }
 
       /* ---------- Invitation replica (landscape / khổ ngang) ---------- */
       .preview-label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin: 0 2px 10px; }
       /* The card is designed at a fixed landscape width and scaled down by
-         JS to fit the screen, so the preview and the exported PNG are
-         always the same wide layout — never stacked portrait. */
+         JS to fit the screen, and the exported PNG is always that same
+         wide layout. On phones the PREVIEW stacks the two faces vertically
+         (see #capture.vertical) so each face is phone-width and readable;
+         the export drops the stacking while capturing, so the PNG never
+         changes. */
       .stage {
         position: relative;
         width: 100%;
@@ -287,6 +302,45 @@
         transform-origin: top left;
       }
       #capture.single { width: 590px; }
+      /* Phone preview: stack the two faces vertically at one-face width
+         (590px design), so fitStage scales each face to ~phone width
+         instead of shrinking the whole landscape pair to a miniature.
+         Desktop keeps the side-by-side pair. The export drops this class
+         while capturing (download handler), so the PNG stays landscape. */
+      #capture.vertical { width: 590px; flex-direction: column; }
+      /* In column mode the panels must size to their content: the row
+         rule flex: 1 1 0 collapses their height when the container has
+         no fixed height. Width still stretches to the container. */
+      #capture.vertical .panel { flex: none; }
+      /* Phone vertical preview: bump the text so the important info
+         reads on a phone. At the vertical scale (~0.61 on a 390px
+         screen) the design sizes below give: body/venue ~11.5px,
+         time-date ~15.8px, small caps labels ~8.5px on screen. The
+         guest name is set inline by refresh(), already ~19px on screen,
+         so it is not touched here. The export drops .vertical, so the
+         PNG is unaffected; desktop (no .vertical) is unaffected. */
+      #capture.vertical .kicker { font-size: 18px; }
+      #capture.vertical .body-serif { font-size: 19px; }
+      #capture.vertical .couple { font-size: 44px; }
+      #capture.vertical .couple .amp { font-size: 28px; }
+      #capture.vertical .org { font-size: 14px; }
+      #capture.vertical .when .lab,
+      #capture.vertical .when .dow { font-size: 14px; }
+      #capture.vertical .when .big { font-size: 26px; }
+      #capture.vertical .lunar { font-size: 17px; }
+      #capture.vertical .venue { font-size: 19px; }
+      #capture.vertical .closing { font-size: 18px; }
+      #capture.vertical .fam .side { font-size: 16px; }
+      /* Parents' names are content, not decoration: they get their own
+         size (17px design, ~10.3px on screen), separate from the small
+         caps labels (14px). white-space: normal is a safety net — if a
+         font renders a name wider than its column, it wraps instead of
+         overflowing; the <br> between the two names still breaks. */
+      #capture.vertical .fam .names { font-size: 17px; white-space: normal; }
+      #capture.vertical .fam .role { font-size: 15px; }
+      #capture.vertical .ceremony { font-size: 42px; }
+      #capture.vertical .mono-txt { font-size: 50px; }
+      #capture.vertical .guest-name.empty { font-size: 18px !important; }
       .panel {
         position: relative;
         flex: 1 1 0;
@@ -375,8 +429,9 @@
         font-size: 38px; margin: 4px 0 0; line-height: 1.15;
       }
       /* No phone-width shrinking of the card itself: the fixed-width
-         landscape stage is scaled to fit instead (see fitStage in the
-         script), so the PNG export is identical on phone and desktop. */
+         stage is scaled to fit (see fitStage in the script), and on
+         phones the preview stacks vertically — so the PNG export is
+         identical on phone and desktop. */
     </style>
   </head>
   <body>
@@ -436,7 +491,7 @@
           </div>
           <div class="field grow">
             <label for="guestName">Tên khách</label>
-            <input type="text" id="guestName" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" />
+            <input type="text" id="guestName" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" maxlength="100" />
           </div>
         </div>
 
@@ -475,7 +530,8 @@
           </button>
           <button type="button" class="btn-ghost" id="btnClear">Xóa tên</button>
         </div>
-        <p class="hint">Tên dài sẽ tự thu nhỏ cho vừa dòng kẻ chấm. Ảnh cả thiệp xuất ra khổ ngang, nét cao nên gửi Messenger / Zalo vẫn nét.</p>
+        <p class="check-line" id="downloadMsg" role="status"></p>
+        <p class="hint">Tên dài sẽ tự thu nhỏ cho vừa dòng kẻ chấm — nên giữ tên dưới ~90 ký tự để vừa một dòng; dài hơn thì xuống hai dòng chữ nhỏ hơn nhưng vẫn hiện đủ tên. Trong ảnh PNG, tên giữ đúng tỉ lệ trên thiệp nên mở ảnh cỡ đầy đủ vẫn đọc được (xem thu nhỏ trong khung chat sẽ thấy chữ nhỏ).</p>
       </section>
 
       <section class="controls" aria-label="Link mời online của khách này">
@@ -492,6 +548,7 @@
           </button>
           <a class="btn-ghost" id="inlineLinkOpen" href="https://blvckd2096.github.io/DT-v2/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Mở thử thiệp</a>
         </div>
+        <p class="check-line" id="cardActionMsg" role="status"></p>
         <p class="hint">Gõ tên ở trên là link này tự đổi theo — không cần chuyển tab. Khách bấm link là thiệp online hiện đúng tên mình. Gửi qua Messenger thì dán link vào khung chat, đợi hiện ảnh xem trước rồi mới bấm gửi.</p>
       </section>
 
@@ -508,7 +565,7 @@
         </div>
       </section>
 
-      <p class="preview-label">Xem trước thiệp — khổ ngang</p>
+      <p class="preview-label" id="previewLabel">Xem trước thiệp — khổ ngang</p>
 
       <div class="stage" id="stage">
       <div id="capture">
@@ -598,6 +655,17 @@
     <button id="btnReloadSync" class="btn-secondary" type="button">↻ Tải lại</button>
   </div>
 
+  <section class="card" id="keyCard">
+    <h2>Mã khóa quản lý</h2>
+    <p class="hint">Nhập mã 1 lần, trang nhớ trên máy này. Mã dùng khi tải/lưu danh sách và đổi trạng thái “Đã mời”. Khách mở link thiệp không cần mã. Mã tối thiểu 12 ký tự.</p>
+    <div class="btn-row">
+      <input id="keyInput" type="password" placeholder="Nhập mã khóa" autocomplete="off" style="flex:1;min-height:44px">
+      <button id="btnKeySave" class="btn-secondary" type="button">Lưu mã</button>
+      <button id="btnKeyForget" class="btn-secondary" type="button">Quên mã</button>
+    </div>
+    <p id="keyMsg" class="msg"></p>
+  </section>
+
   <section class="card">
     <h2>1. Dán danh sách khách</h2>
     <p class="hint">Dán danh sách từ CCM (nút “Xuất Text”) hoặc gõ mỗi khách 1 dòng. Ghi chú trong ngoặc hoặc sau dấu “–” sẽ được bỏ qua.</p>
@@ -646,7 +714,7 @@ A Đức - nhà gái"></textarea>
 
   <details class="api" id="apiDetails">
     <summary>Cài đặt kết nối (link Apps Script)</summary>
-    <p class="hint">Trang này đọc/ghi danh sách qua Apps Script của thiệp. Chỉ đổi khi anh deploy Apps Script mới và có link /exec mới — mặc định đã dùng đúng link hiện tại của thiệp.</p>
+    <p class="hint">Trang này đọc/ghi danh sách qua Apps Script của thiệp. Chỉ đổi khi anh deploy Apps Script mới và có link /exec mới — mặc định đã dùng đúng link hiện tại của thiệp. Mục này chỉ hiện khi mở link với #caidat ở cuối (để các em không chạm nhầm khi dùng hàng ngày).</p>
     <input id="apiUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec">
     <div class="btn-row"><button id="btnApiSave" class="btn-secondary" type="button">Lưu link</button></div>
     <p id="apiMsg" class="msg"></p>
@@ -703,17 +771,30 @@ A Đức - nhà gái"></textarea>
         var btnShare = document.getElementById('btnShare');
         var stage = document.getElementById('stage');
         var capture = document.getElementById('capture');
+        var previewLabel = document.getElementById('previewLabel');
         var scopeBothState = true;
         var lastBlob = null;
         var lastUrl = '';
         var toast = document.getElementById('toast');
         var toastTimer = null;
+        /* Dong trang thai tai cho cua tab thiep tay: loi tai anh hien o
+           #downloadMsg, ket qua sao chep/chia se/xoa ten hien o
+           #cardActionMsg — ca hai deu nam ngay duoi nut bam, khong phai
+           chi toast bien mat sau 3 giay. */
+        var downloadMsg = document.getElementById('downloadMsg');
+        var cardActionMsg = document.getElementById('cardActionMsg');
 
         /* Scale the fixed-width landscape card down to fit the screen.
            offsetWidth/offsetHeight ignore transforms, so measuring while
-           scaled is safe. */
+           scaled is safe. On phones (viewport <= 640px) the preview
+           stacks the two faces vertically so each face is phone-width
+           and readable; the exported PNG stays landscape because the
+           download handler drops the stacking while capturing. */
         function fitStage() {
           if (!stage || !capture) return;
+          var vertical = window.matchMedia('(max-width: 640px)').matches;
+          capture.classList.toggle('vertical', vertical);
+          if (previewLabel) previewLabel.textContent = vertical ? 'Xem trước thiệp — xếp dọc' : 'Xem trước thiệp — khổ ngang';
           var avail = stage.clientWidth;
           var cw = capture.offsetWidth;
           var ch = capture.offsetHeight;
@@ -736,10 +817,14 @@ A Đức - nhà gái"></textarea>
         function fullName() {
           var h = honorific.value.trim();
           var n = guestName.value.trim().replace(/\s+/g, ' ');
-          return (h && n) ? h + ' ' + n : (h || n);
+          if (!n) return '';
+          return h ? h + ' ' + n : n;
         }
 
         function refresh() {
+          /* Ten doi thi link doi theo: xoa dong trang thai sao chep/chia se
+             cu (no noi ve link cu) de khong hien sai. */
+          if (cardActionMsg) { cardActionMsg.textContent = ''; cardActionMsg.className = 'check-line'; }
           var name = fullName();
           var pct = parseInt(sizeRange.value, 10) || 100;
           sizeVal.textContent = pct + '%';
@@ -751,10 +836,36 @@ A Đức - nhà gái"></textarea>
           }
           display.classList.remove('empty');
           display.textContent = name;
+          /* Start from a clean state: a shorter name (after editing) must
+             unwrap again instead of keeping the two-line fallback below. */
+          display.style.whiteSpace = '';
+          display.style.maxWidth = '';
+          display.style.textAlign = '';
           /* Auto-fit: shrink as the name grows, then apply the user's scale. */
           var len = name.length;
           var base = len <= 12 ? 31 : len <= 18 ? 28 : len <= 24 ? 25 : len <= 32 ? 22 : 19;
-          display.style.fontSize = Math.round(base * pct / 100) + 'px';
+          var px = Math.round(base * pct / 100);
+          display.style.fontSize = px + 'px';
+          /* Very long names: keep shrinking (down to 12px) until the name
+             fits the dotted line. Measured, not guessed from length, so it
+             holds for any font — the test browser uses a fallback font,
+             real phones use Dancing Script. Skip when the card is hidden
+             (line width 0); the length buckets above still apply then. */
+          var lineW = display.parentElement ? display.parentElement.clientWidth : 0;
+          var guard = 0;
+          while (lineW > 0 && display.scrollWidth > lineW && px > 12 && guard++ < 20) {
+            px -= 1;
+            display.style.fontSize = px + 'px';
+          }
+          /* Still too long at the 12px floor (about 80 characters in one
+             line): wrap to two lines instead of overflowing the dotted
+             line. The dotted line is the container, so the wrapped name
+             still sits above it, centred. */
+          if (lineW > 0 && display.scrollWidth > lineW) {
+            display.style.whiteSpace = 'normal';
+            display.style.maxWidth = lineW + 'px';
+            display.style.textAlign = 'center';
+          }
         }
 
         honorific.addEventListener('change', refresh);
@@ -817,6 +928,7 @@ A Đức - nhà gái"></textarea>
           guestName.value = '';
           refresh();
           guestName.focus();
+          if (cardActionMsg) { cardActionMsg.textContent = 'Đã xóa tên.'; cardActionMsg.className = 'check-line'; }
         });
 
         function fileName() {
@@ -842,8 +954,10 @@ A Đức - nhà gái"></textarea>
         btnDownload.addEventListener('click', function () {
           if (typeof html2canvas !== 'function') {
             showToast('Chưa tải được thư viện tạo ảnh — kiểm tra mạng rồi thử lại.');
+            if (downloadMsg) { downloadMsg.textContent = 'Chưa tải được thư viện tạo ảnh — kiểm tra mạng rồi bấm “Tải ảnh thiệp” lại nhé.'; downloadMsg.className = 'check-line err'; }
             return;
           }
+          if (downloadMsg) { downloadMsg.textContent = ''; downloadMsg.className = 'check-line'; }
           btnDownload.disabled = true;
           btnDownloadTxt.textContent = 'Đang tạo ảnh…';
           var target = capture;
@@ -852,9 +966,13 @@ A Đức - nhà gái"></textarea>
           ready.then(function () {
             /* Capture at the card's full design size, not the scaled-down
                preview: drop the fit transform and let the stage flow
-               naturally while html2canvas works, then restore. */
+               naturally while html2canvas works, then restore. Also drop
+               the phone vertical stacking, so the PNG is the landscape
+               pair exactly as on desktop; fitStage() below puts the
+               stacking back (both on success and in .catch). */
             target.style.transform = 'none';
             target.style.position = 'static';
+            target.classList.remove('vertical');
             stage.style.height = 'auto';
             stage.style.overflow = 'visible';
             return html2canvas(target, {
@@ -903,6 +1021,7 @@ A Đức - nhà gái"></textarea>
             stage.style.overflow = '';
             fitStage();
             showToast('Tạo ảnh chưa được — anh thử lại giúp em nhé.');
+            if (downloadMsg) { downloadMsg.textContent = 'Tạo ảnh chưa được — kiểm tra mạng rồi bấm “Tải ảnh thiệp” lại nhé.'; downloadMsg.className = 'check-line err'; }
           }).finally(function () {
             btnDownload.disabled = false;
             btnDownloadTxt.textContent = 'Tải ảnh thiệp (PNG)';
@@ -913,14 +1032,19 @@ A Đức - nhà gái"></textarea>
           if (!lastBlob) { showToast('Bấm “Tải ảnh thiệp” trước để tạo ảnh nhé.'); return; }
           var file = null;
           try { file = new File([lastBlob], fileName(), { type: 'image/png' }); } catch (e) {}
+          /* Bang chia se cua he thong tu hien khi mo duoc — do la trang thai
+             dang chay/thanh cong cua thao tac nay. Chi can bao loi tai cho
+             khi bang khong mo duoc. */
           if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
             navigator.share({ files: [file], title: 'Thiệp mời cưới Đăng & Tuyết' }).catch(function () {});
           } else if (navigator.share && lastUrl) {
             navigator.share({ title: 'Thiệp mời cưới Đăng & Tuyết', url: lastUrl }).catch(function () {
               showToast('Máy này không chia sẻ trực tiếp được — nhấn giữ vào ảnh rồi chọn “Lưu hình ảnh”.');
+              if (cardActionMsg) { cardActionMsg.textContent = 'Máy này không chia sẻ trực tiếp được — nhấn giữ vào ảnh rồi chọn “Lưu hình ảnh”.'; cardActionMsg.className = 'check-line err'; }
             });
           } else {
             showToast('Nhấn giữ vào ảnh rồi chọn “Lưu hình ảnh” để lưu về máy.');
+            if (cardActionMsg) { cardActionMsg.textContent = 'Máy này không chia sẻ trực tiếp được — nhấn giữ vào ảnh rồi chọn “Lưu hình ảnh”.'; cardActionMsg.className = 'check-line err'; }
           }
         });
 
@@ -978,20 +1102,31 @@ A Đức - nhà gái"></textarea>
         if (btnCopyInlineLink) {
           btnCopyInlineLink.addEventListener('click', function () {
             var url = inlineLinkOut.value;
-            function done() { showToast('Đã sao chép link mời ✓ Dán vào Messenger / Zalo để gửi khách.'); }
+            var btn = btnCopyInlineLink;
+            btn.disabled = true;
+            function ok() {
+              if (cardActionMsg) { cardActionMsg.textContent = 'Đã sao chép link mời ✓ Dán vào Messenger / Zalo để gửi khách.'; cardActionMsg.className = 'check-line'; }
+              showToast('Đã sao chép link mời ✓ Dán vào Messenger / Zalo để gửi khách.');
+              btn.disabled = false;
+            }
+            function fail() {
+              if (cardActionMsg) { cardActionMsg.textContent = 'Chưa sao chép được — nhấn giữ vào link rồi chọn Sao chép nhé.'; cardActionMsg.className = 'check-line err'; }
+              showToast('Chưa sao chép được — anh nhấn giữ vào link rồi chọn Sao chép nhé.');
+              btn.disabled = false;
+            }
             function fallbackCopy() {
               inlineLinkOut.focus();
               inlineLinkOut.select();
               try {
-                if (document.execCommand('copy')) { done(); }
-                else { showToast('Chưa sao chép được — anh nhấn giữ vào link rồi chọn Sao chép nhé.'); }
+                if (document.execCommand('copy')) { ok(); }
+                else { fail(); }
               } catch (e) {
-                showToast('Chưa sao chép được — anh nhấn giữ vào link rồi chọn Sao chép nhé.');
+                fail();
               }
               inlineLinkOut.blur();
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(url).then(done, fallbackCopy);
+              navigator.clipboard.writeText(url).then(ok, fallbackCopy);
             } else { fallbackCopy(); }
           });
         }
@@ -1024,9 +1159,39 @@ A Đức - nhà gái"></textarea>
         toCardBtn.addEventListener('click', function () { switchTab(false); });
 
         refresh();
+        /* Ket noi A (CCM): mo trang voi ?ten=&xung=&ben= de dien san ten,
+           xung ho, ben. Gia tri URL chi gan vao o nhap dang van ban
+           (.value), khong chen vao HTML; refresh() ve lai thiep bang
+           textContent. Khong co tham so thi hanh vi cu giu nguyen. */
+        (function applyUrlPrefill() {
+          var q;
+          try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+          var ten = (q.get('ten') || '').trim();
+          var xung = (q.get('xung') || '').trim();
+          var ben = (q.get('ben') || '').trim().toLowerCase();
+          if (!ten && !xung && !ben) return;
+          if (ten) guestName.value = ten.slice(0, 120);
+          if (xung) {
+            var ok = false;
+            for (var i = 0; i < honorific.options.length; i++) { if (honorific.options[i].value === xung) { ok = true; break; } }
+            honorific.value = ok ? xung : 'Bạn';
+          }
+          if (ben === 'trai') setSide(false);
+          else if (ben === 'gai') setSide(true);
+          switchTab(false);
+          refresh();
+          updateInlineLink();
+        })();
         fitStage();
-        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitStage); }
-        window.addEventListener('load', fitStage);
+        if (document.fonts && document.fonts.ready) {
+          /* Re-measure the guest name once the webfonts arrive: the name
+             width was first measured with a fallback font, and Dancing
+             Script is narrower, so the auto-fit size can change. Without
+             this, a long name measured with the fallback font keeps the
+             wrong size after the real font loads. */
+          document.fonts.ready.then(function () { refresh(); fitStage(); });
+        }
+        window.addEventListener('load', function () { refresh(); fitStage(); });
       })();
     </script>
 
@@ -1040,6 +1205,17 @@ A Đức - nhà gái"></textarea>
   var BASE = 'https://blvckd2096.github.io/DT-v2/';
   var LS_INPUT = 'linkmoi_online_input_v1';
   var LS_API = 'linkmoi_online_api';
+  // Mã khóa quản lý (lớp 1, bản nháp KHOA-v1): chỉ người quản lý nhập, lưu
+  // trên máy này, gửi trong body POST. Khách mở link thiệp không cần mã.
+  var LS_KEY = 'linkmoi_manager_key';
+  function storedKey(){
+    try { var k = localStorage.getItem(LS_KEY); return k ? k.trim() : ''; } catch (e) { return ''; }
+  }
+  function saveKey(k){
+    try { if (k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY); } catch (e) {}
+  }
+  function isKeyError(d){ return !!(d && d.error === 'key'); }
+  function keyFailMsg(){ return 'Mã khóa không đúng hoặc chưa nhập — nhập mã ở mục "Mã khóa quản lý" bên dưới rồi thử lại.'; }
   // Link Apps Script hiện tại của thiệp (cùng link ở tab Admin). Sau khi anh
   // deploy bản Code.gs mới (thêm action link mời) thì link này vẫn giữ nguyên.
   var API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxGkVC-pnendP4VVX-q6tGdiqhG1HqLvpXZWuMOvdmOPOY68ssIzxvGwYrYHY4zQxe8_A/exec';
@@ -1102,8 +1278,13 @@ A Đức - nhà gái"></textarea>
     return attempt(0);
   }
   function apiPost(body){
+    // Mọi POST đều kèm mã khóa đã lưu trên máy này (nếu có); server bỏ qua
+    // mã ở các action mở (rsvp/wishes/likeWish).
+    var b = body || {};
+    var k = storedKey();
+    if (k) b.key = k;
     var attempt = function(n){
-      return fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      return fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
         .then(function(r){ return r.json(); }).catch(function(){
           return n < 1 ? waitMs(900).then(function(){ return attempt(n + 1); }) : null;
         });
@@ -1120,13 +1301,41 @@ A Đức - nhà gái"></textarea>
   function setSync(text, ok){
     if (!syncEl) return;
     syncEl.textContent = text;
-    syncEl.className = 'msg' + (ok === true ? ' ok' : '');
+    syncEl.className = 'msg' + (ok === true ? ' ok' : ok === 'err' ? ' err' : '');
+  }
+  /* Khoa nut khi dang chay de khong bam dup: khoa + doi nhan thanh "Dang…"
+     roi tra lai nhan cu khi xong. Chi dung cho nut co viec bat dong bo. */
+  function setBusy(btn, busy, busyLabel) {
+    if (!btn) return;
+    if (busy) {
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = '1';
+      btn.dataset.label = btn.textContent;
+      btn.disabled = true;
+      if (busyLabel) btn.textContent = busyLabel;
+    } else {
+      if (!btn.dataset.busy) return;
+      delete btn.dataset.busy;
+      btn.disabled = false;
+      if (btn.dataset.label !== undefined) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+    }
+  }
+  /* Dong trang thai tai cho: kind '' (thuong), 'ok' (xanh), 'err' (do). */
+  function setMsg(el, text, kind) {
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
   }
   function loadOnline(){
     if (mode === 'online') setSync('Đang tải danh sách online…');
-    return apiGet('getGuestLinks').then(function(d){
+    // Lớp 1: danh sách khách đọc qua POST kèm mã (không còn GET, để mã
+    // không lộ trong URL).
+    return apiPost({ action: 'getGuestLinks' }).then(function(d){
       if (!d || !d.ok || !Array.isArray(d.links)) {
-        if (mode === 'online') setSync('Không kết nối được Google Sheet (đã tự thử lại 3 lần). Kiểm tra mạng rồi bấm “Tải lại”, hoặc gạt sang bản Offline để làm tạm trên máy này.');
+        if (mode === 'online') {
+          if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+          else setSync('Không kết nối được Google Sheet (đã tự thử lại 3 lần). Kiểm tra mạng rồi bấm “Tải lại”, hoặc gạt sang bản Offline để làm tạm trên máy này.', 'err');
+        }
         return false;
       }
       onlineGuests = d.links.filter(function(g){ return g && g.name; }).map(function(g){
@@ -1153,7 +1362,9 @@ A Đức - nhà gái"></textarea>
     setSync('Đang lưu lên Google Sheet…');
     return queuePost({ action: 'replaceGuestLinks', guests: guests }).then(function(d){
       if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.'); }
+      else if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+      else if (d && d.error === 'empty') { setSync('Danh sách đang trống — không ghi đè lên Sheet. Muốn xóa hết thì dùng nút "Xóa hết".', 'err'); }
+      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.', 'err'); }
       return d;
     });
   }
@@ -1207,6 +1418,10 @@ A Đức - nhà gái"></textarea>
   }
   function isFamilyGroup(g){ return /^(gia đình|gai đình)$/i.test(String(g || '').trim()); }
 
+  // Giới hạn độ dài khớp bảng giới hạn server (xem VONG39 doc): cắt ở đây để
+  // tên hiện trong danh sách đúng bằng tên lưu lên Sheet — không bị server
+  // cắt im lặng mà người quản lý không biết.
+  function capStr(v, max){ var s = String(v == null ? '' : v); return s.length > max ? s.slice(0, max) : s; }
   function parseGuestList(text){
     var out = [];
     var side = '', group = '';
@@ -1351,10 +1566,10 @@ A Đức - nhà gái"></textarea>
       }
       out.push({
         id: 'g' + out.length + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        name: parsed.displayName,
-        pronoun: parsed.pronoun,
-        orig: parsed.origName || '',
-        side: side, group: lineGroup, invited: invited
+        name: capStr(parsed.displayName, 100),
+        pronoun: capStr(parsed.pronoun, 20),
+        orig: capStr(parsed.origName || '', 100),
+        side: capStr(side, 20), group: capStr(lineGroup, 50), invited: invited
       });
     });
     return out;
@@ -1439,7 +1654,7 @@ A Đức - nhà gái"></textarea>
     var goi = 'bạn';
     try { goi = mg ? decodeURIComponent(mg[1].replace(/\+/g, ' ')).trim() || 'bạn' : 'bạn'; } catch (e) { goi = 'bạn'; }
     var cm = $('#checkMsg');
-    if (!guest) { cm.textContent = 'Link này không có tên khách (?guest=…). Dán đúng link mời đã gửi.'; cm.className = 'msg'; return; }
+    if (!guest) { setMsg(cm, 'Link này không có tên khách (?guest=…). Dán đúng link mời đã gửi.', 'err'); return; }
     cm.textContent = ''; cm.className = 'msg';
     showCheck(guest, goi, raw);
   });
@@ -1461,6 +1676,9 @@ A Đức - nhà gái"></textarea>
     return 'chúng tôi';
   }
 
+  /* Khoa nut "Da moi" cua khach dang luu: savingGuest[id] = true tu luc
+     bam cho toi khi luu xong (thanh cong hay loi). */
+  var savingGuest = {};
   function guestCard(g){
     var meta = sideLabel(g.side) + (g.group ? ' • ' + g.group : '') + (g.pronoun && g.pronoun !== 'bạn' ? ' • xưng “' + g.pronoun + '”' : '') + ' • ' + selfPronoun(g.pronoun);
     var link = makeLink(g);
@@ -1496,26 +1714,48 @@ A Đức - nhà gái"></textarea>
       showCheck(linkGuestName(g), g.pronoun, link);
     });
     var toggleBtn = el.querySelector('.btn-invite, .btn-uninvite');
+    if (toggleBtn && savingGuest[g.id]) toggleBtn.disabled = true;
     if (toggleBtn) toggleBtn.addEventListener('click', function(){
+      /* Dang luu trang thai cua khach nay thi bo qua bam them (nut cung
+         dang khoa sau khi render lai) de khong luu chong len nhau. Co
+         luu dat TRUOC khi render de nut ve lai da o trang thai khoa. */
+      if (savingGuest[g.id]) return;
       var next = !g.invited;
+      if (mode === 'offline') {
+        g.invited = next; render();
+        offlineGuests = guests; saveOfflineGuests();
+        setSync('Đã lưu trên máy này ✓ (bản Offline)', true);
+        return;
+      }
+      savingGuest[g.id] = true;
       g.invited = next; render();
-      if (mode === 'offline') { offlineGuests = guests; saveOfflineGuests(); setSync('Đã lưu trên máy này ✓ (bản Offline)', true); return; }
       setSync('Đang lưu lên Google Sheet…');
       queuePost({ action: 'setInvited', id: g.id, invited: next }).then(function(d){
+        delete savingGuest[g.id];
         if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-        else { g.invited = !next; render(); setSync('Chưa lưu online được — đã hoàn lại trạng thái.'); }
+        else { g.invited = !next; if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); } else setSync('Chưa lưu online được — đã hoàn lại trạng thái.', 'err'); }
+        render();
       });
     });
     el.querySelector('.btn-delete').addEventListener('click', function(){
       bulkConfirm('Xóa link của "' + g.name + '"?').then(function(ok){
         if (!ok) return;
+        /* Giu lai khach vua xoa + vi tri cu de hoan lai neu luu hong
+           (giong nut "Da moi"): danh sach hien thi khong duoc khac Sheet. */
+        var idx = guests.indexOf(g);
+        var removed = g;
         guests = guests.filter(function(x){ return x.id !== g.id; });
         render();
         if (mode === 'offline') { offlineGuests = guests; saveOfflineGuests(); setSync('Đã xóa khỏi danh sách trên máy này ✓', true); return; }
         setSync('Đang xóa khỏi Google Sheet…');
         queuePost({ action: 'deleteGuest', id: g.id }).then(function(d){
           if (d && d.ok) { setSync('Đã xóa online ✓', true); }
-          else { setSync('Chưa xóa online được — tải lại trang để kiểm tra.'); }
+          else {
+            guests.splice(idx < 0 ? guests.length : idx, 0, removed);
+            render();
+            if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg() + ' "' + removed.name + '" đã được hoàn lại vào danh sách.', 'err'); }
+            else setSync('Chưa xóa online được — đã hoàn lại "' + removed.name + '" vào danh sách.', 'err');
+          }
         });
       });
     });
@@ -1528,7 +1768,7 @@ A Đức - nhà gái"></textarea>
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.focus(); ta.select();
       document.execCommand('copy'); document.body.removeChild(ta); done();
-    } catch (e) { setSync('Không copy được, hãy chạm giữ link để sao chép thủ công.'); }
+    } catch (e) { setSync('Không copy được, hãy chạm giữ link để sao chép thủ công.', 'err'); }
   }
 
   // Phân trang: 10 link/trang cho đỡ dài.
@@ -1628,9 +1868,8 @@ A Đức - nhà gái"></textarea>
     var text = inputEl.value;
     var list = parseGuestList(text);
     if (!list.length) {
-      msgEl.textContent = 'Không lọc được tên khách nào. Kiểm tra lại danh sách (mỗi khách 1 dòng).';
-      msgEl.className = 'msg';
-      return;
+      setMsg(msgEl, 'Không lọc được tên khách nào. Kiểm tra lại danh sách (mỗi khách 1 dòng).', 'err');
+      return Promise.resolve(null);
     }
     // Thêm khách mới lên ĐẦU danh sách, không xóa khách đã có.
     // Tên nào đã có link rồi thì bỏ qua (tránh nhân đôi khi dán lại
@@ -1654,8 +1893,7 @@ A Đức - nhà gái"></textarea>
       msgEl.textContent = 'Các tên này đã có link rồi (' + skipped + ' tên trùng), không thêm trùng.';
       msgEl.className = 'msg';
       // Lưu dấu đã mời vừa gộp (chạy ngầm, theo bản đang dùng).
-      persistAll();
-      return;
+      return persistAll();
     }
     guests = list.concat(guests);
     todoPage = 1; donePage = 1;
@@ -1665,34 +1903,43 @@ A Đức - nhà gái"></textarea>
     msgEl.className = 'msg ok';
     resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     // Lưu chạy ngầm theo bản đang dùng, không chặn việc copy link.
-    persistAll();
+    return persistAll();
   }
 
   // Dán nhanh: đọc danh sách đã sao chép từ CCM rồi cho vào ô nhập.
   // Ô đang trống thì dán mới, đã có nội dung thì nối thêm xuống dưới.
   // iPhone Safari có thể hỏi quyền truy cập bộ nhớ tạm ở lần đầu.
   $('#btnPaste').addEventListener('click', function(){
+    var btn = $('#btnPaste');
     if (!navigator.clipboard || !navigator.clipboard.readText) {
-      msgEl.textContent = 'Trình duyệt này không hỗ trợ dán nhanh. Bấm giữ vào ô rồi chọn “Dán”.';
-      msgEl.className = 'msg';
+      setMsg(msgEl, 'Trình duyệt này không hỗ trợ dán nhanh. Bấm giữ vào ô rồi chọn “Dán”.', 'err');
       return;
     }
+    setBusy(btn, true, 'Đang đọc…');
+    setMsg(msgEl, 'Đang đọc bộ nhớ tạm…', '');
     navigator.clipboard.readText().then(function(text){
+      setBusy(btn, false);
       text = (text || '').trim();
-      if (!text) { msgEl.textContent = 'Bộ nhớ tạm đang trống. Sao chép danh sách từ CCM trước rồi bấm lại.'; msgEl.className = 'msg'; return; }
+      if (!text) { setMsg(msgEl, 'Bộ nhớ tạm đang trống. Sao chép danh sách từ CCM trước rồi bấm lại.', 'err'); return; }
       var cur = inputEl.value.trim();
       inputEl.value = cur ? (cur + '\n' + text) : text;
       save();
       var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); }).length;
-      msgEl.textContent = 'Đã dán ' + lines + ' dòng vào ô nhập. Bấm “Tạo link” để tạo link.';
-      msgEl.className = 'msg ok';
+      setMsg(msgEl, 'Đã dán ' + lines + ' dòng vào ô nhập. Bấm “Tạo link” để tạo link.', 'ok');
     }).catch(function(){
-      msgEl.textContent = 'Không đọc được bộ nhớ tạm (chưa cho phép). Bấm giữ vào ô rồi chọn “Dán”.';
-      msgEl.className = 'msg';
+      setBusy(btn, false);
+      setMsg(msgEl, 'Không đọc được bộ nhớ tạm (chưa cho phép). Bấm giữ vào ô rồi chọn “Dán”.', 'err');
     });
   });
-  $('#btnGen').addEventListener('click', function(){ generate(); });
+  $('#btnGen').addEventListener('click', function(){
+    var btn = $('#btnGen');
+    setBusy(btn, true, 'Đang tạo…');
+    var p = generate();
+    var done = function(){ setBusy(btn, false); };
+    if (p && p.then) { p.then(done, done); } else { done(); }
+  });
   $('#bulkBtnClear').addEventListener('click', function(){
+    var btn = $('#bulkBtnClear');
     bulkConfirm(mode === 'offline'
       ? 'Xóa hết danh sách offline trên máy này?'
       : 'Xóa hết danh sách và link đã tạo?').then(function(ok){
@@ -1707,14 +1954,23 @@ A Đức - nhà gái"></textarea>
         setSync('Đã xóa hết danh sách offline trên máy này.', true);
         return;
       }
+      setBusy(btn, true, 'Đang xóa…');
       setSync('Đang xóa trên Google Sheet…');
-      apiPost({ action: 'clearGuestLinks' }).then(function(){
+      apiPost({ action: 'clearGuestLinks' }).then(function(d){
+        /* Chi xoa danh sach hien thi khi Sheet xac nhan da xoa (d.ok);
+           truoc day khong kiem tra ket qua nen xoa hong van hien nhu da
+           xoa xong. Khong doi dinh dang phan hoi — chi dung co ok co san. */
+        if (!d || !d.ok) {
+          if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+          else setSync('Chưa xóa online được — danh sách chưa đổi. Kiểm tra mạng rồi thử lại.', 'err');
+          return;
+        }
         guests = []; inputEl.value = '';
         try { localStorage.removeItem(LS_INPUT); } catch (e) {}
         msgEl.textContent = '';
         todoPage = 1; donePage = 1;
         return loadOnline();
-      });
+      }).finally(function(){ setBusy(btn, false); });
     });
   });
   $('#btnDedupe').addEventListener('click', function(){
@@ -1724,12 +1980,27 @@ A Đức - nhà gái"></textarea>
     if (!removed) { msgEl.textContent = 'Không có khách trùng.'; msgEl.className = 'msg'; return; }
     bulkConfirm('Tìm thấy ' + removed + ' bản trùng. Chỉ giữ lại 1 bản mỗi tên, xóa ' + removed + ' bản trùng?').then(function(ok){
       if (!ok) return;
+      var beforeList = guests;
       guests = cleaned;
       todoPage = 1; donePage = 1;
       render();
       msgEl.textContent = 'Đã xóa ' + removed + ' bản trùng, còn ' + guests.length + ' khách.';
       msgEl.className = 'msg ok';
-      persistAll();
+      var btn = $('#btnDedupe');
+      setBusy(btn, true, 'Đang lưu…');
+      var p = persistAll();
+      var done = function(d){
+        setBusy(btn, false);
+        /* Luu hong thi hoan lai danh sach goc (giong nut "Da moi" va nut
+           Xoa): danh sach hien thi khong duoc khac Sheet, va dong bao
+           "Da xoa N ban trung" khong duoc o lai khi luu chua xong. */
+        if (d && d.ok) return;
+        guests = beforeList;
+        todoPage = 1; donePage = 1;
+        render();
+        setMsg(msgEl, 'Chưa lưu online được — ' + removed + ' bản trùng vẫn còn trong danh sách. Kiểm tra mạng rồi thử lại.', 'err');
+      };
+      if (p && p.then) { p.then(done, function(){ done(null); }); } else { done(null); }
     });
   });
   // Sao lưu / khôi phục: tải file JSON chứa danh sách + trạng thái Đã mời,
@@ -1753,7 +2024,14 @@ A Đức - nhà gái"></textarea>
     var file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
+    var btn = $('#btnRestore');
+    setBusy(btn, true, 'Đang đọc…');
+    setMsg(backupMsg, 'Đang đọc file sao lưu…', '');
     var reader = new FileReader();
+    reader.onerror = function(){
+      setBusy(btn, false);
+      setMsg(backupMsg, 'Không đọc được file sao lưu. Chọn lại file.', 'err');
+    };
     reader.onload = function(){
       try {
         var data = JSON.parse(reader.result);
@@ -1770,19 +2048,28 @@ A Đức - nhà gái"></textarea>
         if (mode === 'offline') {
           guests = list; offlineGuests = guests; saveOfflineGuests();
           render();
-          backupMsg.textContent = 'Đã khôi phục ' + list.length + ' khách từ file sao lưu vào bản Offline (lưu trên máy này).';
-          backupMsg.className = 'msg ok';
+          setBusy(btn, false);
+          setMsg(backupMsg, 'Đã khôi phục ' + list.length + ' khách từ file sao lưu vào bản Offline (lưu trên máy này).', 'ok');
           return;
         }
         setSync('Đang lưu lên Google Sheet…');
-        apiPost({ action: 'replaceGuestLinks', guests: list }).then(function(){ return loadOnline(); }).then(function(ok){
-          if (!ok) { backupMsg.textContent = 'Không lưu được lên Google Sheet. Kiểm tra mạng rồi thử lại.'; backupMsg.className = 'msg'; return; }
-          backupMsg.textContent = 'Đã khôi phục ' + list.length + ' khách từ file sao lưu và lưu online.';
-          backupMsg.className = 'msg ok';
+        apiPost({ action: 'replaceGuestLinks', guests: list }).then(function(d){
+          /* Chi bao khoi phuc xong khi Sheet xac nhan da luu (d.ok);
+             truoc day khong kiem tra ket qua nen luu hong van bao xong.
+             Khong doi dinh dang phan hoi — chi dung co ok co san. */
+          if (!d || !d.ok) return false;
+          return loadOnline();
+        }).then(function(ok){
+          setBusy(btn, false);
+          if (!ok) { setMsg(backupMsg, 'Không lưu được lên Google Sheet. Kiểm tra mạng rồi thử lại.', 'err'); return; }
+          setMsg(backupMsg, 'Đã khôi phục ' + list.length + ' khách từ file sao lưu và lưu online.', 'ok');
+        }, function(){
+          setBusy(btn, false);
+          setMsg(backupMsg, 'Không lưu được lên Google Sheet. Kiểm tra mạng rồi thử lại.', 'err');
         });
       } catch (err) {
-        backupMsg.textContent = 'File sao lưu không đúng định dạng. Chọn đúng file đã tải từ nút Sao lưu.';
-        backupMsg.className = 'msg';
+        setBusy(btn, false);
+        setMsg(backupMsg, 'File sao lưu không đúng định dạng. Chọn đúng file đã tải từ nút Sao lưu.', 'err');
       }
     };
     reader.readAsText(file);
@@ -1797,15 +2084,26 @@ A Đức - nhà gái"></textarea>
 
   // ----- Công tắc 2 bản Online / Offline -----
   var btnModeOnline = $('#btnModeOnline'), btnModeOffline = $('#btnModeOffline');
+  /* O dia chi may chu (link Apps Script) an khoi giao dien thuong: chi
+     hien khi mo trang voi #caidat o cuoi link (vd
+     .../thiep-tay-sua-ten.html#caidat). An la de cac em khong cham nham
+     khi dung hang ngay, KHONG phai bao mat — dia chi van nam trong ma
+     nguon cua trang va trong bo nho cua trinh duyet, ai biet cach van
+     mo duoc. */
+  function apiSettingsVisible(){
+    return (location.hash || '').toLowerCase() === '#caidat';
+  }
   function updateModeUI(){
     if (btnModeOnline) btnModeOnline.setAttribute('aria-pressed', mode === 'online' ? 'true' : 'false');
     if (btnModeOffline) btnModeOffline.setAttribute('aria-pressed', mode === 'offline' ? 'true' : 'false');
     var sub = $('#bulkSub');
     if (sub) sub.textContent = 'Dương Đăng & Ánh Tuyết • 29 · 11 · 2026 • ' + (mode === 'online' ? 'Lưu online trên Google Sheet' : 'Bản Offline — chỉ lưu trên máy này');
     var apiBox = $('#apiDetails');
-    if (apiBox) apiBox.hidden = (mode === 'offline');
+    if (apiBox) apiBox.hidden = (mode === 'offline') || !apiSettingsVisible();
     var reloadBtn = $('#btnReloadSync');
     if (reloadBtn) reloadBtn.hidden = (mode === 'offline');
+    var keyCard = $('#keyCard');
+    if (keyCard) keyCard.hidden = (mode === 'offline');
     var foot = $('#bulkFoot');
     if (foot) foot.textContent = mode === 'online'
       ? 'Mỗi link mở ra thiệp với tên và xưng hô riêng của khách đó. Danh sách và trạng thái “Đã mời” lưu trên Google Sheet, mở ở máy nào cũng thấy giống nhau.'
@@ -1832,8 +2130,14 @@ A Đức - nhà gái"></textarea>
   }
   if (btnModeOnline) btnModeOnline.addEventListener('click', function(){ setMode('online'); });
   if (btnModeOffline) btnModeOffline.addEventListener('click', function(){ setMode('offline'); });
+  /* Doi #caidat luc dang mo trang thi an/hien muc cai dat ngay, khong can tai lai. */
+  window.addEventListener('hashchange', function(){ updateModeUI(); });
   var btnReloadSyncEl = $('#btnReloadSync');
-  if (btnReloadSyncEl) btnReloadSyncEl.addEventListener('click', function(){ if (mode === 'online') loadOnline(); });
+  if (btnReloadSyncEl) btnReloadSyncEl.addEventListener('click', function(){
+    if (mode !== 'online') return;
+    setBusy(btnReloadSyncEl, true, 'Đang tải…');
+    loadOnline().finally(function(){ setBusy(btnReloadSyncEl, false); });
+  });
 
   // Khởi tạo theo bản đang chọn: Offline thì lấy danh sách trên máy này,
   // Online thì tải từ Google Sheet. Vẫn tải online chạy nền để lúc gạt
@@ -1851,6 +2155,27 @@ A Đức - nhà gái"></textarea>
   }
   loadOnline();
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && mode === 'online') loadOnline(); });
+  // Mã khóa quản lý: lưu trên máy này, quên là xóa khỏi máy (không đổi mã
+  // trên server — muốn thu hồi mã thì sửa Script Properties).
+  var keyInput = $('#keyInput'), keyMsg = $('#keyMsg');
+  if (keyInput) keyInput.value = storedKey();
+  var btnKeySave = $('#btnKeySave');
+  if (btnKeySave) btnKeySave.addEventListener('click', function(){
+    var k = (keyInput.value || '').trim();
+    if (k.length < 12) { if (keyMsg) { keyMsg.textContent = 'Mã phải dài tối thiểu 12 ký tự.'; keyMsg.className = 'msg err'; } return; }
+    saveKey(k);
+    if (keyMsg) { keyMsg.textContent = 'Đã lưu mã trên máy này. Đang tải lại danh sách…'; keyMsg.className = 'msg ok'; }
+    setBusy(btnKeySave, true, 'Đang tải…');
+    loadOnline().finally(function(){ setBusy(btnKeySave, false); });
+  });
+  var btnKeyForget = $('#btnKeyForget');
+  if (btnKeyForget) btnKeyForget.addEventListener('click', function(){
+    saveKey('');
+    if (keyInput) keyInput.value = '';
+    if (keyMsg) { keyMsg.textContent = 'Đã quên mã trên máy này.'; keyMsg.className = 'msg'; }
+    setSync('Đã quên mã trên máy này — nhập mã mới ở mục "Mã khóa quản lý" để xem/lưu danh sách.', 'err');
+  });
+
   // Đổi link Apps Script khi deploy mới (mặc định dùng link hiện tại của thiệp).
   var apiInput = $('#apiUrl'), apiMsg = $('#apiMsg');
   if (apiInput) {
@@ -1859,8 +2184,9 @@ A Đức - nhà gái"></textarea>
     if (apiSaveBtn) apiSaveBtn.addEventListener('click', function(){
       var u = (apiInput.value || '').trim();
       try { if (u) localStorage.setItem(LS_API, u); else localStorage.removeItem(LS_API); } catch (e) {}
-      if (apiMsg) { apiMsg.textContent = 'Đã lưu link Apps Script. Đang tải lại danh sách…'; apiMsg.className = 'msg ok'; }
-      loadOnline();
+      if (apiMsg) { apiMsg.textContent = 'Đã lưu link Apps Script. Đang tải lại danh sách…'; apiMsg.className = 'msg'; }
+      setBusy(apiSaveBtn, true, 'Đang tải…');
+      loadOnline().finally(function(){ setBusy(apiSaveBtn, false); });
     });
   }
 })();

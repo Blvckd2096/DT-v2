@@ -24,6 +24,7 @@
   .btn-secondary{background:var(--soft);color:var(--deep2);border:1px solid var(--line)}
   .msg{font-size:13px;color:var(--ink2);margin:10px 0 0;min-height:18px}
   .msg.ok{color:#2e7d32}
+  .msg.err{color:#b3261e}
   .stats{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
   .stat{flex:1;min-width:90px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
   .stat b{display:block;font-size:20px;color:var(--deep2)}
@@ -78,6 +79,17 @@
   </header>
 
   <p id="syncMsg" class="msg" style="text-align:center">Đang tải danh sách online…</p>
+
+  <section class="card" id="keyCard">
+    <h2>Mã khóa quản lý</h2>
+    <p class="hint">Nhập mã 1 lần, trang nhớ trên máy này. Mã dùng khi tải/lưu danh sách và đổi trạng thái “Đã mời”. Khách mở link thiệp không cần mã. Mã tối thiểu 12 ký tự. Cùng mã với trang Thiệp tay (cùng máy, cùng trình duyệt thì nhập một lần là đủ cả hai trang).</p>
+    <div class="btn-row">
+      <input id="keyInput" type="password" placeholder="Nhập mã khóa" autocomplete="off" style="flex:1;min-height:44px">
+      <button id="btnKeySave" class="btn-secondary" type="button">Lưu mã</button>
+      <button id="btnKeyForget" class="btn-secondary" type="button">Quên mã</button>
+    </div>
+    <p id="keyMsg" class="msg"></p>
+  </section>
 
   <section class="card">
     <h2>1. Dán danh sách khách</h2>
@@ -151,6 +163,19 @@ A Đức - nhà gái"></textarea>
   var BASE = 'https://blvckd2096.github.io/DT-v2/';
   var LS_INPUT = 'linkmoi_online_input_v1';
   var LS_API = 'linkmoi_online_api';
+  // Mã khóa quản lý (lớp 1, bản nháp KHOA-v1): chỉ người quản lý nhập, lưu
+  // trên máy này, gửi trong body POST. Khách mở link thiệp không cần mã.
+  // Cùng khóa localStorage với trang Thiệp tay (cùng origin) nên nhập mã
+  // một lần là đủ cả hai trang trên cùng máy/trình duyệt.
+  var LS_KEY = 'linkmoi_manager_key';
+  function storedKey(){
+    try { var k = localStorage.getItem(LS_KEY); return k ? k.trim() : ''; } catch (e) { return ''; }
+  }
+  function saveKey(k){
+    try { if (k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY); } catch (e) {}
+  }
+  function isKeyError(d){ return !!(d && d.error === 'key'); }
+  function keyFailMsg(){ return 'Mã khóa không đúng hoặc chưa nhập — nhập mã ở mục "Mã khóa quản lý" bên dưới rồi thử lại.'; }
   // Link Apps Script hiện tại của thiệp (cùng link ở tab Admin). Sau khi anh
   // deploy bản Code.gs mới (thêm action link mời) thì link này vẫn giữ nguyên.
   var API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxGkVC-pnendP4VVX-q6tGdiqhG1HqLvpXZWuMOvdmOPOY68ssIzxvGwYrYHY4zQxe8_A/exec';
@@ -181,7 +206,12 @@ A Đức - nhà gái"></textarea>
       .then(function(r){ return r.json(); }).catch(function(){ return null; });
   }
   function apiPost(body){
-    return fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    // Mọi POST đều kèm mã khóa đã lưu trên máy này (nếu có); server bỏ qua
+    // mã ở các action mở (rsvp/wishes/likeWish).
+    var b = body || {};
+    var k = storedKey();
+    if (k) b.key = k;
+    return fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
       .then(function(r){ return r.json(); }).catch(function(){ return null; });
   }
   // Hàng đợi ghi lên Sheet: các lần lưu nối đuôi nhau để lần lưu sau
@@ -194,13 +224,16 @@ A Đức - nhà gái"></textarea>
   function setSync(text, ok){
     if (!syncEl) return;
     syncEl.textContent = text;
-    syncEl.className = 'msg' + (ok === true ? ' ok' : '');
+    syncEl.className = 'msg' + (ok === true ? ' ok' : ok === 'err' ? ' err' : '');
   }
   function loadOnline(){
     setSync('Đang tải danh sách online…');
-    return apiGet('getGuestLinks').then(function(d){
+    // Lớp 1: danh sách khách đọc qua POST kèm mã (không còn GET, để mã
+    // không lộ trong URL).
+    return apiPost({ action: 'getGuestLinks' }).then(function(d){
       if (!d || !d.ok || !Array.isArray(d.links)) {
-        setSync('Không kết nối được Google Sheet. Kiểm tra mạng rồi mở lại trang — nếu vẫn lỗi thì Apps Script chưa được deploy bản mới (xem file Code.gs kèm theo).');
+        if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+        else setSync('Không kết nối được Google Sheet. Kiểm tra mạng rồi mở lại trang — nếu vẫn lỗi thì Apps Script chưa được deploy bản mới (xem file Code.gs kèm theo).', 'err');
         return false;
       }
       guests = d.links.filter(function(g){ return g && g.name; }).map(function(g){
@@ -251,6 +284,10 @@ A Đức - nhà gái"></textarea>
     return { displayName: cleanName, pronoun: 'bạn', origName: (cleanName.toLowerCase() !== name.toLowerCase()) ? name : '' };
   }
 
+  // Giới hạn độ dài khớp bảng giới hạn server (xem VONG39 doc): cắt ở đây để
+  // tên hiện trong danh sách đúng bằng tên lưu lên Sheet — không bị server
+  // cắt im lặng mà người quản lý không biết.
+  function capStr(v, max){ var s = String(v == null ? '' : v); return s.length > max ? s.slice(0, max) : s; }
   function parseGuestList(text){
     var out = [];
     var side = '', group = '';
@@ -391,10 +428,10 @@ A Đức - nhà gái"></textarea>
       }
       out.push({
         id: 'g' + out.length + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        name: parsed.displayName,
-        pronoun: parsed.pronoun,
-        orig: parsed.origName || '',
-        side: side, group: lineGroup, invited: invited
+        name: capStr(parsed.displayName, 100),
+        pronoun: capStr(parsed.pronoun, 20),
+        orig: capStr(parsed.origName || '', 100),
+        side: capStr(side, 20), group: capStr(lineGroup, 50), invited: invited
       });
     });
     return out;
@@ -517,7 +554,7 @@ A Đức - nhà gái"></textarea>
       setSync('Đang lưu lên Google Sheet…');
       queuePost({ action: 'setInvited', id: g.id, invited: next }).then(function(d){
         if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-        else { g.invited = !next; render(); setSync('Chưa lưu online được — đã hoàn lại trạng thái.'); }
+        else { g.invited = !next; render(); if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); } else setSync('Chưa lưu online được — đã hoàn lại trạng thái.', 'err'); }
       });
     });
     el.querySelector('.btn-delete').addEventListener('click', function(){
@@ -527,7 +564,8 @@ A Đức - nhà gái"></textarea>
       setSync('Đang xóa khỏi Google Sheet…');
       queuePost({ action: 'deleteGuest', id: g.id }).then(function(d){
         if (d && d.ok) { setSync('Đã xóa online ✓', true); }
-        else { setSync('Chưa xóa online được — tải lại trang để kiểm tra.'); }
+        else if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+        else { setSync('Chưa xóa online được — tải lại trang để kiểm tra.', 'err'); }
       });
     });
     return el;
@@ -668,7 +706,9 @@ A Đức - nhà gái"></textarea>
       setSync('Đang lưu lên Google Sheet…');
       queuePost({ action: 'replaceGuestLinks', guests: guests }).then(function(d){
         if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-        else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.'); }
+        else if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+        else if (d && d.error === 'empty') { setSync('Danh sách đang trống — không ghi đè lên Sheet. Muốn xóa hết thì dùng nút "Xóa hết".', 'err'); }
+        else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.', 'err'); }
       });
       return;
     }
@@ -683,7 +723,9 @@ A Đức - nhà gái"></textarea>
     setSync('Đang lưu lên Google Sheet…');
     queuePost({ action: 'replaceGuestLinks', guests: guests }).then(function(d){
       if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.'); }
+      else if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+      else if (d && d.error === 'empty') { setSync('Danh sách đang trống — không ghi đè lên Sheet. Muốn xóa hết thì dùng nút "Xóa hết".', 'err'); }
+      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.', 'err'); }
     });
   }
 
@@ -714,7 +756,12 @@ A Đức - nhà gái"></textarea>
   $('#btnClear').addEventListener('click', function(){
     if (!confirm('Xóa hết danh sách và link đã tạo?')) return;
     setSync('Đang xóa trên Google Sheet…');
-    apiPost({ action: 'clearGuestLinks' }).then(function(){
+    apiPost({ action: 'clearGuestLinks' }).then(function(d){
+      if (!d || !d.ok) {
+        if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+        else setSync('Chưa xóa online được — danh sách chưa đổi. Kiểm tra mạng rồi thử lại.', 'err');
+        return;
+      }
       guests = []; inputEl.value = '';
       try { localStorage.removeItem(LS_INPUT); } catch (e) {}
       msgEl.textContent = '';
@@ -736,7 +783,9 @@ A Đức - nhà gái"></textarea>
     setSync('Đang lưu lên Google Sheet…');
     queuePost({ action: 'replaceGuestLinks', guests: guests }).then(function(d){
       if (d && d.ok) { setSync('Đã lưu online ✓', true); }
-      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.'); }
+      else if (isKeyError(d)) { saveKey(''); setSync(keyFailMsg(), 'err'); }
+      else if (d && d.error === 'empty') { setSync('Danh sách đang trống — không ghi đè lên Sheet. Muốn xóa hết thì dùng nút "Xóa hết".', 'err'); }
+      else { setSync('Chưa lưu online được — kiểm tra mạng rồi tải lại trang.', 'err'); }
     });
   });
   // Sao lưu / khôi phục: tải file JSON chứa danh sách + trạng thái Đã mời,
@@ -802,6 +851,26 @@ A Đức - nhà gái"></textarea>
   } catch (e) {}
   loadOnline();
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadOnline(); });
+  // Mã khóa quản lý: lưu trên máy này, quên là xóa khỏi máy (không đổi mã
+  // trên server — muốn thu hồi mã thì sửa Script Properties).
+  var keyInput = $('#keyInput'), keyMsg = $('#keyMsg');
+  if (keyInput) keyInput.value = storedKey();
+  var btnKeySave = $('#btnKeySave');
+  if (btnKeySave) btnKeySave.addEventListener('click', function(){
+    var k = (keyInput.value || '').trim();
+    if (k.length < 12) { if (keyMsg) { keyMsg.textContent = 'Mã phải dài tối thiểu 12 ký tự.'; keyMsg.className = 'msg err'; } return; }
+    saveKey(k);
+    if (keyMsg) { keyMsg.textContent = 'Đã lưu mã trên máy này. Đang tải lại danh sách…'; keyMsg.className = 'msg ok'; }
+    loadOnline();
+  });
+  var btnKeyForget = $('#btnKeyForget');
+  if (btnKeyForget) btnKeyForget.addEventListener('click', function(){
+    saveKey('');
+    if (keyInput) keyInput.value = '';
+    if (keyMsg) { keyMsg.textContent = 'Đã quên mã trên máy này.'; keyMsg.className = 'msg'; }
+    setSync('Đã quên mã trên máy này — nhập mã mới ở mục "Mã khóa quản lý" để xem/lưu danh sách.', 'err');
+  });
+
   // Đổi link Apps Script khi deploy mới (mặc định dùng link hiện tại của thiệp).
   var apiInput = $('#apiUrl'), apiMsg = $('#apiMsg');
   if (apiInput) {
